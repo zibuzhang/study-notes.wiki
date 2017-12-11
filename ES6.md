@@ -1,29 +1,69 @@
-* 新增加的计算属性，是指定义对象属性的key是动态的。例如：
+* ES6对象定义声明。例如：
     ```
     var a = 'abc'
     var obj = {
-        // Sets the prototype. "__proto__" or '__proto__' would also work.
+        // 属性名直接写，或者用单引号、双引号括起来都可以"__proto__" or '__proto__'
         __proto__: theProtoObj,
-        // Computed Property
-        ['propName_' + abc]: somethingElse,
-        // Shorthand for ‘handler: handler’
+        // 如果属性名与赋值对象名称一样，可以只写一个名字，下面的代码等效于handler: handler
         handler,
-        // Methods
+        // 方法声明
         toString() {
-        // Super calls
-        return "d " + super.toString();
+            // super关键字，父类对象引用
+            return "d " + super.toString();
         },
-        // Computed (dynamic) property names
-        [ "prop_" + (() => 42)() ]: 42
+        // 新增加的计算属性，是指定义对象属性的key是动态的
+        ['propName_' + abc]: somethingElse,
+        // 动态计算属性
+        [ "prop_" + (() => 42)() ]: 42,
+        // 借助|get|和|set|可以定义访问器。
+        // getter 不能接受参数
+        get propName() { ... },
+        // setter 至少接受一个参数
+        set propName(arg) { ... },
+        // 只需在标准函数的基础上添加一个“*”，就可以声明一个生成器函数。
+        *genMethod(args) { ... }        
     };
     ```
-* 如果函数的实参是对象，且在函数中使用不到这个实参对象的全部属性，可以定义只用到的属性名。例如：
-    ```
-    function g({value: x}) {
-        console.log(x);
-    }
-    g({name: '张三', value: 5})
-    ```
+* lambda：箭头函数
+    * 如果只是返回一个空属性对象，需要用小括号把大括号括起来
+        ```
+        // 为与你玩耍的每一个小狗创建一个新的空对象
+        var chewToys = puppies.map(puppy => {}); // 这样写会报 Bug！
+        var chewToys = puppies.map(puppy => ({}));
+        ```
+    * 箭头函数并不绑定 this，arguments，super(ES6)，抑或 new.target(ES6)。在箭头函数中这些关键字的作用域，继承自外围作用域（箭头函数上一层的作用域）
+* new.target
+    * 作用是获取当前 new 的目标函数，如果函数不是被 new 执行的则为 undefined
+        ```
+        var A = function A() {
+            if(!(this instanceof A)) throw 'Constructor A requires "new"';            
+        };
+
+        // 然而这依然可以通过 call 或 apply 调用，来规避instanceof的检查
+        var a = A.call(Object.create(A.prototype))
+
+        //判断 new.target 是否存在，就可以检查当前函数是不是通过 new 关键字执行的
+        var A = function A() {
+            if(!new.target) throw 'Constructor A requires "new"';    
+        };
+        ```
+    * class 关键字本身就已经包含的 new 检查的功能，所以 new.target 更大的意义是用于让构造器知道当前到底 new 的是哪个类
+        ```
+        class A {
+            constructor() {
+                console.log(new.target.name);
+            }
+        }
+
+        class B extends A { 
+            constructor() { 
+                super(); 
+            } 
+        }
+
+        var a = new A(); // logs "A"
+        var b = new B(); // logs "B"
+        ```
 * "..."后面必须跟数组。用于解析数组里的每一个元素（代替arguments）
     ```
         function f(x, ...y) {
@@ -63,6 +103,43 @@
         // error, key is not defined
         console.log(key)
     ```
+* import 
+    * 当你 import *时，导入的其实是一个模块命名空间对象，模块将它的所有属性都导出了
+    ```
+    import * as cows from 'cows';
+    // 使用方法
+    cows.methodName()
+    ```
+* export 
+    * 可以放在文件首行，也可以放在末尾，混合的export也可以，只要保证export的名称唯一
+        ```
+        export {detectCats, Kittydar};
+        
+        function detectCats(canvas, options) { ... }
+        class Kittydar { ... }
+        ```
+    * 如果在一个module中，在export时使用default关键字，导入时就可以任意定义名称
+        ```
+        // 导出
+        export {myObject as default};
+        // 或
+        export default myObject
+
+        //导入
+        import _ from 'lodash'
+        // 或
+        import { default as _ } from 'lodash'
+        ```
+    * `导出的同时可以导入。注意名称一定不要有重复`
+        ```
+        // world-foods.js - 来自世界各地的好东西
+        // 导入"sri-lanka"并将它导出的内容的一部分重新导出
+        export {Tea, Cinnamon} from "sri-lanka";
+        // 导入"equatorial-guinea"并将它导出的内容的一部分重新导出
+        export {Coffee, Cocoa} from "equatorial-guinea";
+        // 导入"singapore"并将它导出的内容全部导出
+        export * from "singapore";
+        ```
 * Symbol("description")：
     + Symbol是新增加的类型（可以通过typeof关键词判断），用来生成唯一的key。
     + description被称作描述，只用于调试时输出显示。即使二个有相同描述的Symbol也不相等
@@ -83,19 +160,16 @@
         console.log(b)  //1
         ```
     * 解构用于对象、数组和迭代器，如果解构null或undefined会报错，解构系统对象（如：NaN），得到的是undefined
-    * 解构的应用场景：import时可以只加载包里想要的对象；函数的形参不必写全；函数可以返回一个数组或对象，外层使用解构来接（比如：var [foo, bar] = returnMultipleValues();）；用for of遍历时可以把想要的参数写上（比如：map对象——for( var [key, value] of mapObj)）；
-* lambda：箭头函数
-    * 如果只是返回一个空属性对象，需要用小括号把大括号括起来
+    * 解构的应用场景：import时可以只加载包里想要的对象；函数的形参不必写全（见下面的例子）；函数可以返回一个数组或对象，外层使用解构来接（比如：var [foo, bar] = returnMultipleValues();）；用for of遍历时可以把想要的参数写上（比如：map对象——for( var [key, value] of mapObj)）；
         ```
-        // 为与你玩耍的每一个小狗创建一个新的空对象
-        var chewToys = puppies.map(puppy => {}); // 这样写会报 Bug！
-        var chewToys = puppies.map(puppy => ({}));
+            // 如果函数的实参是对象，且在函数中使用不到这个实参对象的全部属性，可以定义只用到的属性名
+            function g({value: x}) {
+                console.log(x);
+            }
+            g({name: '张三', value: 5})
         ```
-    * 箭头函数并不绑定 this，arguments，super(ES6)，抑或 new.target(ES6)。在箭头函数中这些关键字的作用域，继承自外围作用域（箭头函数上一层的作用域）
 * Set
-    * new Set(iterable)：从任何可遍历数据中提取元素，可以直接构造出一个新的Set集合。用途：集合去重；把数组转化为集合；也可以传递一个生成
-器，函数会逐个遍历它，并把生成的值收录为一个集合；也可以用来复制一个已有的集
-合
+    * new Set(iterable)：从任何可遍历数据中提取元素，可以直接构造出一个新的Set集合。用途：`集合去重`；把数组转化为集合；也可以传递一个生成器，函数会逐个遍历它，并把生成的值收录为一个集合；也可以用来复制一个已有的集合
     * 调用add方法添加已有元素，不会有任何反映，也不报错
     * 调用delete方法删除不存在的元素，不会有任何反映，也不报错
     * Set的数据存储结构专门为包含性检测操作作了优化。
@@ -115,15 +189,12 @@
         }
         movingSet.add(element);
         ```
-         Map 和 Set 都为内部的每个键或值保持了强引用，也就是说，如
-果一个 DOM 元素被移除了，回收机制无法取回它占用的内存，除非 movingSet 中也删
-除了它。在最理想的情况下，库在善后工作上对使用者都有复杂的要求，所以，这很可
-能引发内存泄露。
+         Map 和 Set 都为内部的每个键或值保持了强引用，也就是说，如果一个 DOM 元素被移除了，回收机制无法取回它占用的内存，除非 movingSet 中也删除了它。在最理想的情况下，库在善后工作上对使用者都有复杂的要求，所以，这很可能引发内存泄露。
     * WeakSet 的值和 WeakMap 的键必须是对象。
     * WeakSet 和 WeakMap这两个弱集合都不可迭代
 * iterator可以使所有对象都可迭代。我个人认为应该是对那些不能用for；for in；for of迭代的对象有用。或者把多个迭代部分都具有的逻辑代码抽出来，使用生成器生成一个新的集合对象，这样可以使代码简练
 * Generator生成器
-    * Generator生成器函数返回的是一个集合
+    * Generator生成器函数返回的是一个可迭代的对象
     * 如果在生成器内用yield遍历一个迭代器，可以使用yield*简写
         ```
             function* concat(iter1, iter2) {
@@ -141,3 +212,25 @@
                 yield* iter2;
             }
         ```
+* Proxy
+    * 代理的行为：将代理的所有内部方法转发至目标。简单来说，代理就是为 JavaScript 内部算法提供钩子的全能对象。如果调用proxy.Enumerate()，就会返回 target.Enumerate()。
+    ```
+        // 创建代理对象，target：目标对象，handler：句柄对象
+        var proxy = new Proxy(target, handler);
+    ```
+    * 新创建的代理会尽可能与目标的行为一致。但它们也不完全相同：proxy !== target。
+    * [句柄对象](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Proxy#Methods_of_the_handler_object)可以`覆写任意代理的`<font style="color:red">内部方法</font>。举个例子，你可以定义一个 handler.set()方法来拦截所有给对象属性赋值的行为
+    ```
+        var target = {};
+        var handler = {
+            set: function (target, key, value, receiver) {
+                throw new Error("请不要为这个对象设置属性。 ");
+            }
+        };
+        var proxy = new Proxy(target, handler);
+        // Error: 请不要为这个对象设置属性。
+        proxy.name = "angelina";        
+    ```
+    * 代理的用处：
+        * 代理可以帮助你观察或记录对象的访问，当调试代码时助你一臂之力，测试框架也可以用代理来创建模拟对象（mock object）。
+        * 代理可以帮助你强化普通对象的能力，例如：惰性属性填充（）
