@@ -1,5 +1,5 @@
 * 生命周期图示：初始化事件和实例生命周期、数据监听、编译模板、挂载实例到DOM、在数据变化时更新DOM等  
-<image src="image/Vue-lifecycle.png" width="500" alt="生命周期图示" />
+![生命周期](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/vue-lifecyle.png)
 * Vue 组件都是 Vue 实例。只有当Vue实例被创建时 data 中存在的属性是响应式的，如果你知道你会在晚些时候需要一个属性，但是一开始它为空或不存在，那么你仅需要设置为非undefined初始值
     ```javascript
     // 我们的数据对象
