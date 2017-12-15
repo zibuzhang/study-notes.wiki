@@ -35,13 +35,30 @@
     ```
 * template模板
     * 在template模板中，`<template>`元素作为不可见的包裹元素，可以通过v-for重复渲染元素，或用v-if来显示/隐藏`<template>`元素里的内容
-    ```html
-    <template v-if="ok">
-        <h1>Title</h1>
-        <p>Paragraph 1</p>
-        <p>Paragraph 2</p>
-    </template>
-    ```
+        ```html
+        <template v-if="ok">
+            <h1>Title</h1>
+            <p>Paragraph 1</p>
+            <p>Paragraph 2</p>
+        </template>
+        ```
+    * 自定义组件使用限制：像`<ul>、<ol>、<table>、<select>`这样的元素里允许包含的元素有限制，而另一些像`<li>、<tr>、<option>`这样的元素只能出现在某些特定元素的内部。  
+    注意：如果使用来自以下来源之一的字符串模板，则没有这些限制：  
+        * `<script type="text/x-template">`
+        * JavaScript 内联模板字符串（JSX）
+        * .vue 组件
+        ```html
+        <!-- 自定义组件 <my-row> 会被当作无效的内容，因此会导致错误的渲染结果 -->
+        <table>
+            <my-row>...</my-row>
+        </table>
+
+        <!-- 变通的方案 -->
+        <table>
+            <tr is="my-row"></tr>
+        </table>
+        ```
+* data属性：对于自定义组件，在定义时，data一定是function。因为每创建一次当前组件，就会实例化（function返回一个新对象）一次，这样保证虽然是从同一个组件实例化的，但每个组件里的data又是独立的。如果不是function，就会出现从同一个组件实例化的多个子组件使用同一个data，一个组件的data属性改变了，所有其他实例化组件都改变的问题
 * 计算属性与方法的区别  
     两种方式的最终结果确实是完全相同的。然而，不同的是`计算属性是基于它们的依赖进行缓存的`。计算属性只有在它的相关依赖发生改变时才会重新求值。这就意味着只要 data（含props和state）中的依赖还没有发生改变，多次访问同一个计算属性会立即返回之前的计算结果，而不必再次执行函数。  
     如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。  
@@ -91,7 +108,6 @@
             favoriteColor: 'Vue Green'
         })
         ```
-
 * 指令
     * v-once，执行一次性绑定，当数据改变时，插值处的内容不会更新
     * v-html，将绑定的数据作为真正的HTML字符串输出。双大括号只会将数据解释为普通文本，而非 HTML 代码。请只对可信内容使用 HTML 插值，绝不要对用户提供的内容使用插值，否则容易导致[XSS攻击](https://en.wikipedia.org/wiki/Cross-site_scripting)  
@@ -131,6 +147,10 @@
     * v-for
         * 当 v-if 与 v-for 一起使用时，v-for 具有比 v-if 更高的优先级。如果你的目的是有条件地跳过循环的执行，那么可以将 v-if 置于外层元素或`<template>`元素上
         * 建议尽可能在使用 v-for 时提供 :key，除非遍历输出的 DOM 内容非常简单，或者是刻意依赖默认行为以获取性能上的提升。
+    * v-model
+        * 对于需要使用输入法 (如中文、日文、韩文等) 时，v-model 不会在输入法组合文字过程中得到更新。如果你也想处理这个过程，请使用 input 事件。
+        * 多个复选框作为一组时，v-model绑定到同一个数组即可
+        * 如果 v-model 表达式的初始值未能匹配`<select>`的任何选项，`<select>`元素将被渲染为“未选中”状态。在 iOS 中，这会使用户无法选择第一个选项。因为这样的情况下，iOS 不会触发 change 事件。因此，可以提供一个值为空的禁用选项，或给v-model绑定的对象提供一个默认值
 * 修饰符——"."后面的内容，例如：.prevent。
     * 使用修饰符时，顺序很重要；相应的代码会以同样的顺序产生。例如，用 @click.prevent.self 会阻止所有的点击，而 @click.self.prevent 只会阻止对元素自身的点击。
     * 事件修复符
@@ -167,3 +187,10 @@
         * .left——鼠标左键
         * .right——鼠标右键
         * .middle——鼠标中键
+    * v-model指令修饰符
+        * .lazy
+        * .number——将用户的输入值转为数值类型。尤其是即使 type="number" 时，`<input>`元素的值也总会返回字符串
+        * .trim——过滤用户输入的首尾空白字符
+* 组件
+    * 父子组件通信关系图
+    ![父子组件通信关系图](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-props-events.png)
