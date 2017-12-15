@@ -114,43 +114,85 @@
         例如：```<p>Using v-html directive: <span v-html="rawHtml"></span></p>```
     * v-bind
         * :class可以使用对象或数组赋值，对象的value是boolean，数组里的项是string。如果赋值在子组件上，子组件在展示的时候直接应用。例如：
-        ```javascript
-        // 会被渲染成：<p class="foo bar baz boo">Hi</p>
-        <my-component class="baz boo"></my-component>
-        // isActive为true时，会被渲染成：<p class="foo bar active">Hi</p>
-        <my-component v-bind:class="{ active: isActive }"></my-component>
-        ```
+            ```javascript
+            // 会被渲染成：<p class="foo bar baz boo">Hi</p>
+            <my-component class="baz boo"></my-component>
+            // isActive为true时，会被渲染成：<p class="foo bar active">Hi</p>
+            <my-component v-bind:class="{ active: isActive }"></my-component>
+            ```
+        * 使用v-bind，则赋予的内容会做为javascript表达式执行并计算
+            ```html
+            <!-- 传递了一个字符串 "1" -->
+            <comp some-prop="1"></comp>
+
+            <!-- 传递真正的数值 1-->
+            <comp v-bind:some-prop="1"></comp>
+            ```
     * v-show，不能用于 `<template>` 元素，下一个元素的 v-else 指令也不会识别
     * v-else，必须紧跟在带 v-if 或者 v-else-if 的元素的后面，否则它将不会被识别。同样 v-else-if 也必须紧跟在带 v-if 或者 v-else-if 的元素之后。    
     * key，表示两个元素是完全独立的，不要复用它们。因为Vue 会尽可能高效地渲染元素，通常会复用已有元素而不是从头开始渲染，所以会出现界面上某些元素属性的值一样的问题。例如：
-    ```html
-    <!-- 切换 loginType 将不会清除用户已经输入的内容。因为两个模板使用了相同的元素，<input> 不会被替换掉——仅仅是替换了它的 placeholder -->
-    <template v-if="loginType === 'username'">
-        <label>Username</label>
-        <input placeholder="Enter your username">
-    </template>
-    <template v-else>
-        <label>Email</label>
-        <input placeholder="Enter your email address">
-    </template>
+        ```html
+        <!-- 切换 loginType 将不会清除用户已经输入的内容。因为两个模板使用了相同的元素，<input> 不会被替换掉——仅仅是替换了它的 placeholder -->
+        <template v-if="loginType === 'username'">
+            <label>Username</label>
+            <input placeholder="Enter your username">
+        </template>
+        <template v-else>
+            <label>Email</label>
+            <input placeholder="Enter your email address">
+        </template>
 
-    <!-- 增加key指令后，<input>不再被复用(因为key的值不一样)，<label> 元素仍然会被复用（label里面的展示内容会变），因为它们没有添加 key 属性。 -->
-    <template v-if="loginType === 'username'">
-        <label>Username</label>
-        <input placeholder="Enter your username" key="username-input">
-    </template>
-    <template v-else>
-        <label>Email</label>
-        <input placeholder="Enter your email address" key="email-input">
-    </template>
-    ```
+        <!-- 增加key指令后，<input>不再被复用(因为key的值不一样)，<label> 元素仍然会被复用（label里面的展示内容会变），因为它们没有添加 key 属性。 -->
+        <template v-if="loginType === 'username'">
+            <label>Username</label>
+            <input placeholder="Enter your username" key="username-input">
+        </template>
+        <template v-else>
+            <label>Email</label>
+            <input placeholder="Enter your email address" key="email-input">
+        </template>
+        ```
     * v-for
         * 当 v-if 与 v-for 一起使用时，v-for 具有比 v-if 更高的优先级。如果你的目的是有条件地跳过循环的执行，那么可以将 v-if 置于外层元素或`<template>`元素上
         * 建议尽可能在使用 v-for 时提供 :key，除非遍历输出的 DOM 内容非常简单，或者是刻意依赖默认行为以获取性能上的提升。
     * v-model
         * 对于需要使用输入法 (如中文、日文、韩文等) 时，v-model 不会在输入法组合文字过程中得到更新。如果你也想处理这个过程，请使用 input 事件。
         * 多个复选框作为一组时，v-model绑定到同一个数组即可
-        * 如果 v-model 表达式的初始值未能匹配`<select>`的任何选项，`<select>`元素将被渲染为“未选中”状态。在 iOS 中，这会使用户无法选择第一个选项。因为这样的情况下，iOS 不会触发 change 事件。因此，可以提供一个值为空的禁用选项，或给v-model绑定的对象提供一个默认值
+        * 如果 v-model 表达式的初始值未能匹配`<select>`的任何选项，`<select>`元素将被渲染为“未选中”状态。在 iOS 中，这会使用户无法选择第一个选项。因为这样的情况下，iOS 不会触发 change 事件。因此，可以提供一个值为空的禁用选项，或给v-model绑定的对象提供一个有效的默认值
+        * v-model是双向绑定，props里传递的是value，emit提交的是input事件
+            ```html
+            <input v-model="something">            
+            <!-- 这不过是以下示例的语法糖： -->
+            <input :value="something" @input="something=$event.target.value">
+            <!-- 在自定义组件中，也可以使用v-model -->
+            <currency-input v-model="something"></currency-input>
+            <!-- 等效于 -->
+            <currency-input :value="something" @input="something=$event.target.value"></currency-input>            
+            ```
+            ```js
+            // 可以在子组件设置model来指定props的属性名和emit的事件名（v2.2.0 新增）
+            Vue.component('my-checkbox', {
+                model: {
+                    prop: 'checked',    // 用checked属性代替value属性
+                    event: 'change'     // 用change事件代替input事件
+                },
+                props: {
+                    checked: Boolean,
+                    // 这样就允许拿 `value` 这个 key 做其它事了
+                    value: String
+                },
+                methods: {
+                    byChecked(event) {
+                        this.emit('change', event.target.value);
+                    }
+                }
+            })
+            ```
+            ```html
+            <my-checkbox v-model="foo" value="some value"></my-checkbox>
+            <!-- 等效于 -->
+            <my-checkbox :checked="foo" @change="val => { foo = val }" value="some value"></my-checkbox>
+            ```
 * 修饰符——"."后面的内容，例如：.prevent。
     * 使用修饰符时，顺序很重要；相应的代码会以同样的顺序产生。例如，用 @click.prevent.self 会阻止所有的点击，而 @click.self.prevent 只会阻止对元素自身的点击。
     * 事件修复符
@@ -159,6 +201,11 @@
         * .capture——内部元素触发的事件先在用此元素处理，然后才交由内部元素自身进行处理
         * .self——只捕获当前元素事件，不考虑内部元素冒泡触发
         * .once——事件将只会触发一次
+        * .native——监听原生DOM事件，而不是v-on绑定的事件。例如：
+            ```html
+            <!-- 监听原生click事件 -->
+            <my-component v-on:click.native="doTheThing"></my-component>
+            ```
     * 按键修饰符
         * .enter
         * .tab
@@ -191,6 +238,165 @@
         * .lazy
         * .number——将用户的输入值转为数值类型。尤其是即使 type="number" 时，`<input>`元素的值也总会返回字符串
         * .trim——过滤用户输入的首尾空白字符
+    * v-bind指令修饰符
+        * .sync——从 2.3.0 起我们重新引入的.sync修饰符只是作为一个编译时的语法糖存在。在1.x中，.sync修饰符是对一个 prop 进行“双向绑定”，当一个子组件改变了一个带 .sync 的 prop 的值时，这个变化也会同步到父组件中所绑定的值。这很方便，但也会导致问题，因为它破坏了单向数据流。由于子组件改变 prop 的代码和普通的状态改动代码毫无区别，当光看子组件的代码时，你完全不知道它何时悄悄地改变了父组件的状态。另外这在 debug 复杂结构的应用时会带来很高的维护成本
+            ```html
+            <!-- 在 2.3.0以后的版本中，.sync修饰符实际代码效果 -->
+            <comp :foo.sync="bar"></comp>
+            <!-- 会转换成 -->
+            <comp :foo="bar" @update:foo="val => bar = val"></comp>            
+            ```
+            ```js
+            // 当子组件需要更新 foo 的值时，它需要显式地触发update:foo更新事件
+            this.$emit('update:foo', newValue)
+            ```
 * 组件
-    * 父子组件通信关系图
+    * 父子组件通信关系图  
     ![父子组件通信关系图](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-props-events.png)
+    **`注意在 JavaScript 中对象和数组是引用类型，指向同一个内存空间，如果 props 是一个对象或数组，在子组件内部改变它会影响父组件的状态。如果你这么做了，Vue 会在控制台给出警告`**
+    * 子组件的components和prop，可以使用 kebab-case (短横线分隔命名)、camelCase (驼峰式命名) 或 PascalCase (单词首字母大写命名)。在 HTML 模板中（包括子组件名和v-bind的属性名），请使用 kebab-case。
+        ```js
+        // 在组件定义中
+        template: '
+            <kebab-cased-component></kebab-cased-component>
+            <camel-cased-component></camel-cased-component>
+            <pascal-cased-component></pascal-cased-component>
+        ',
+        props: ['myMessage'],
+        components: {
+            // 使用 kebab-case 注册
+            'kebab-cased-component': { /* ... */ },
+            // 使用 camelCase 注册
+            camelCasedComponent: { /* ... */ },
+            // 使用 PascalCase 注册
+            PascalCasedComponent: { /* ... */ }
+        }
+        ```
+    * 如果你想把一个对象的所有属性作为 props 进行传递，可以使用不带任何参数的 v-bind (即用 v-bind 而不是 v-bind:prop-name)。例如:
+        ```js
+        <!-- 假设todo对象这样定义 -->
+        todo: {
+            text: 'Learn Vue',
+            isComplete: false
+        }
+        ```
+        ```html
+        <todo-item v-bind="todo"></todo-item>
+
+        <!-- 等价于 -->
+        <todo-item v-bind:text="todo.text" v-bind:is-complete="todo.isComplete"></todo-item>
+        ```
+    * 可以对props传递的值进行验证
+        ```js
+        Vue.component('example', {
+            props: {                
+                propA: Number,
+                // 可能是多种类型
+                propB: [String, Number],
+                // 必传且是字符串
+                propC: {
+                    type: String,
+                    required: true
+                },
+                // 数值且有默认值
+                propD: {
+                    type: Number,
+                    default: 100
+                },
+                // 数组/对象的默认值应当由一个工厂函数返回
+                propE: {
+                    type: Object,
+                    default: function () {
+                        return { message: 'hello' }
+                    }
+                },
+                // 自定义验证函数
+                propF: {
+                    validator: function (value) {
+                        return value > 10
+                    }
+                }
+            }
+        })
+        ```
+        > 注意：
+        >* type支持的值：String、Number、Boolean、Function、Object、Symbol、Array、null（允许任何类型）  
+        >* prop 会在组件实例创建之前进行校验，所以在 default 或 validator 函数里，诸如 data、computed 或 methods 等实例属性还无法使用。
+    * 父组件传递给子组件的值会覆盖子组件本身设定的值。即例如传递 type="large" 将会覆盖子组件模板中定义的type="date"。但 class 和 style 特性会更聪明一些，这两个特性的值都会做合并 (merge) 操作，而不是覆盖操作
+    * 不提供name的solt称为“匿名插槽”，也是子组件的默认插槽，作为找不到匹配的内容片段的备用插槽。如果没有默认插槽，这些找不到匹配的内容片段将被抛弃
+        ```html
+        <!-- 父组件模板 -->
+        <app-layout>
+            <h1 slot="header">这里可能是一个页面标题</h1>
+
+            <p>主要内容的一个段落。</p>
+            <p>另一个主要段落。</p>
+
+            <p slot="footer">这里有一些联系信息</p>
+        </app-layout>
+        
+        <!-- 子组件模板 -->
+        <div class="container">
+            <header>
+                <slot name="header"></slot>
+            </header>
+            <main>
+                <slot></slot>
+            </main>
+            <footer>
+                <slot name="footer"></slot>
+            </footer>
+        </div>
+
+        <!-- 渲染结果 -->
+        <div class="container">
+            <header>
+                <h1>这里可能是一个页面标题</h1>
+            </header>
+            <main>
+                <p>主要内容的一个段落。</p>
+                <p>另一个主要段落。</p>
+            </main>
+            <footer>
+                <p>这里有一些联系信息</p>
+            </footer>
+        </div>
+        ```
+    * 作用域插槽(slot-scope)：使父组件能够拿到子组件绑定在slot元素上的属性。slot-scope="props"中的props跟子组件props选项没关系，scope的值只是一个临时对象（这个对象是子组件的`<slot>`标签属性集合），它可以是任何名称。从v2.5.0开始，slot-scope 能被用在任意元素或组件中而不再局限于`<template>`
+    * :is可以使用字符串(组件名）或者对象（Vue实例或Vue配置项）赋值
+        ```html
+        <component v-bind:is="currentView"></component>
+        ```
+        ```js
+        // 字符串赋值
+        var vm = new Vue({
+            el: '#example',
+            data: {
+                currentView: 'home'
+            },
+            components: {
+                home: { /* ... */ },
+                posts: { /* ... */ },
+                archive: { /* ... */ }
+            }
+        })
+
+        // 对象赋值
+        var Home = {
+            template: '<p>Welcome home!</p>'
+        }
+
+        var vm = new Vue({
+            el: '#example',
+            data: {
+                currentView: Home
+            }
+        })
+        ```
+    * 组件之间循环引用。如果使用Vue.component()方法注册的组件（这种是全局注册），Vue框架会自己解决这个问题，如果使用webpack或browserify模块化管理工具，会报错：Failed to mount component: template or render function not defined. 该错误是因为组件之间循环引用导致管理工具不知道先导入哪个。解决方案是，在其中一个组件中，不直接import，在该组件的beforeCreate 生命周期钩子中才去注册所需要的子组件：
+        ```js
+        // treeFolder组件中动态注册子组件treeFolderContent
+        beforeCreate: function () {
+            this.$options.components.TreeFolderContents = require('./tree-folder-contents.vue')
+        }
+        ```
