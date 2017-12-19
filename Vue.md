@@ -205,12 +205,12 @@
         ```
     * 事件&按键修饰符
         * .passive、.capture 和 .once事件修饰符, Vue 提供了相应的前缀  
-            Modifier(s) | Prefix |
-            ----------- | ----------- |
-            .passive    | & |
-            .capture    | ! |
-            .once       | ~ |
-            .capture.once or .once.capture | ~! |  
+Modifier(s) | Prefix |
+----------- | ----------- |
+.passive    | & |
+.capture    | ! |
+.once       | ~ |
+.capture.once or .once.capture | ~! |  
 
             ```js
             // 例如
