@@ -123,10 +123,9 @@ H~2~O
 * 脚注  
 Content [^1]  
 [^1]: Hi! This is a footnote
-* 缩略
-    *[HTML]: Hyper Text Markup Language
-    *[W3C]:  World Wide Web Consortium
-    The HTML specification is maintained by the W3C.
+* 缩略  
+    *[HTML]: Hyper Text Markup Language  
+    *[W3C]:  World Wide Web Consortium.The HTML specification is maintained by the W3C.
 * 标记  
 ==marked==
 * CriticMarkup  

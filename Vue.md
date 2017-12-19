@@ -1,6 +1,8 @@
 * 生命周期图示：初始化事件和实例生命周期、数据监听、编译模板、挂载实例到DOM、在数据变化时更新DOM等  
 <img width="500" alt="生命周期图示" src="https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-lifecycle.png" />
-
+* Vue异步执行DOM更新的原因(如果想立即更新，可以调用Vue.nextTick或在组件中调用this.$nextTick方法)
+    1. 只要观察到数据变化，Vue 将开启一个队列，并缓冲在同一事件循环中发生的所有数据改变。如果同一个 watcher 被多次触发，只会被推入到队列中一次。这种在缓冲时去除重复数据对于避免不必要的计算和 DOM 操作上非常重要。然后，在下一个的事件循环“tick”中，Vue 刷新队列并执行实际 (已去重的) 工作。
+    1. 如果两个异步请求刷新界面，第二个比第一个返回的快，那么界面会出现第二个被第一个请求返回的内容覆盖的问题
 * Vue 组件都是 Vue 实例。只有当Vue实例被创建时 data 中存在的属性是响应式的，如果你知道你会在晚些时候需要一个属性，但是一开始它为空或不存在，那么你仅需要设置为非undefined初始值
     ```javascript
     // 我们的数据对象
@@ -58,10 +60,177 @@
             <tr is="my-row"></tr>
         </table>
         ```
+* render
+    * 可以使用JSX语法编写render函数里的内容
+        ```jsx
+        import AnchoredHeading from './AnchoredHeading.vue'
+
+        new Vue({
+            el: '#demo',
+            // h不能替换，将h作为 createElement 的别名是 JSX 所要求的，如果在作用域中没有h或失去作用，在应用中会报错
+            render (h) {
+                return (
+                    <AnchoredHeading level={1}>
+                        <span>Hello</span> world!
+                    </AnchoredHeading>
+                )
+            }
+        })
+        ```
+    * createElement 函数参数。第一个必填，第二个和第三个可以提供任意一个（比如：函数提供了两个实参，第一个实参是String，第二个实参是第三个参数），也可以都提供
+        * 第一个参数tag：{String | Object | Function} HTML 标签字符串，组件选项对象，返回值类型为 String/Object 的函数
+        * 第二个参数data：{Object} 包含模板相关属性的数据对象
+            ```js
+            {
+                // 和`v-bind:class`一样的 API
+                'class': {
+                    foo: true,
+                    bar: false
+                },
+                // 和`v-bind:style`一样的 API
+                style: {
+                    color: 'red',
+                    fontSize: '14px'
+                },
+                // 正常的 HTML 特性
+                attrs: {
+                    id: 'foo'
+                },
+                // 组件使用v-bind指令绑定的属性
+                props: {
+                    myProp: 'bar'
+                },
+                // DOM 属性
+                domProps: {
+                    innerHTML: 'baz'
+                },
+                // 事件监听器基于 `on`
+                // 所以不再支持如 `v-on:keyup.enter` 修饰器
+                // 需要手动匹配 keyCode。
+                on: {
+                    click: this.clickHandler
+                },
+                // 仅对于组件，用于监听原生事件，而不是组件内部使用 `vm.$emit` 触发的事件。
+                nativeOn: {
+                    click: this.nativeClickHandler
+                },
+                // 自定义指令。注意事项：不能对绑定的旧值设值
+                // Vue 会为您持续追踪
+                directives: [{
+                    name: 'my-custom-directive',
+                    value: '2',
+                    expression: '1 + 1',
+                    arg: 'foo',
+                    modifiers: {
+                        bar: true
+                    }
+                }],
+                // Scoped slots in the form of
+                // { name: props => VNode | Array<VNode> }
+                scopedSlots: {
+                    default: props => createElement('span', props.text)
+                },
+                // 如果组件是其他组件的子组件，需为插槽指定名称
+                slot: 'name-of-slot',
+                // 其他特殊顶层属性
+                key: 'myKey',
+                ref: 'myRef'
+            }
+            ```
+        * 第三个参数children：{String | Array{String | renderObject} 子节点 (VNodes)，使用字符串来生成“文本节点”或用`createElement()`构建数组的子项(`组件树中的所有子VNodes必须是唯一的，不能有重复`)
+            ```js
+            {
+                props: {
+                    level: {
+                    type: Number,
+                    required: true
+                    }
+                },
+                render: function (createElement) {
+                    // create kebabCase id
+                    var headingId = getChildrenTextContent(this.$slots.default)
+                        .toLowerCase()
+                        .replace(/\W+/g, '-')
+                        .replace(/(^\-|\-$)/g, '')
+
+                    return createElement(
+                        'h' + this.level,
+                        [
+                            'Hello',
+                            createElement('a', {
+                                attrs: {
+                                    name: headingId,
+                                    href: '#' + headingId
+                                }
+                            }, this.$slots.default)
+                        ]
+                    )
+                }
+            }
+
+            // 错误：有重复的 VNodes
+            {
+                render: function (createElement) {
+                    var myParagraphVNode = createElement('p', 'hi')
+                    return createElement('div', [myParagraphVNode, myParagraphVNode])
+                }
+            }
+            ```
+    * v-if/v-else、v-for、v-model指令，需要使用javascript原生代码自己编写。
+        ```js
+        render: function (createElement) {
+            if (this.items.length) {
+                return createElement('ul', this.items.map(function (item) {
+                return createElement('li', item.name)
+                }))
+            } else {
+                return createElement('p', 'No items found.')
+            }
+        }
+
+        render: function (createElement) {
+            var self = this
+            return createElement('input', {
+                domProps: {
+                value: self.value
+                },
+                on: {
+                input: function (event) {
+                    self.value = event.target.value
+                    self.$emit('input', event.target.value)
+                }
+                }
+            })
+        }
+        ```
+    * 事件&按键修饰符
+        * .passive、.capture 和 .once事件修饰符, Vue 提供了相应的前缀
+            Modifier(s) | Prefix
+            ----------- | -----------
+            .passive| &
+            .capture| !
+            .once   | ~
+            .capture.once or .once.capture | ~!
+            ```js
+            // 例如
+            on: {
+                '!click': this.doThisInCapturingMode,
+                '~keyup': this.doThisOnce,
+                `~!mouseover`: this.doThisOnceInCapturingMode
+            }
+            ```
+        * 其他的修饰符，可以在事件处理函数中使用事件方法来解决
+            Modifier(s)	| Equivalent in Handler
+            ----- | -----
+            .stop|event.stopPropagation()
+            .prevent|event.preventDefault()
+            .self|if (event.target !== event.currentTarget) return
+            Keys：.enter, .13|if (event.keyCode !== 13) return (change 13 to another key code for other key modifiers)
+            Modifiers Keys: .ctrl, .alt, .shift, .meta|if (!event.ctrlKey) return (change ctrlKey to altKey, shiftKey, or metaKey, respectively)
 * data属性：对于自定义组件，在定义时，data一定是function。因为每创建一次当前组件，就会实例化（function返回一个新对象）一次，这样保证虽然是从同一个组件实例化的，但每个组件里的data又是独立的。如果不是function，就会出现从同一个组件实例化的多个子组件使用同一个data，一个组件的data属性改变了，所有其他实例化组件都改变的问题
 * 计算属性与方法的区别  
     两种方式的最终结果确实是完全相同的。然而，不同的是`计算属性是基于它们的依赖进行缓存的`。计算属性只有在它的相关依赖发生改变时才会重新求值。这就意味着只要 data（含props和state）中的依赖还没有发生改变，多次访问同一个计算属性会立即返回之前的计算结果，而不必再次执行函数。  
-    如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。  
+    如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。
     ```javascript
     computed: {
         // 该计算属性将不被缓存，因为Date.now()不是响应式依赖
@@ -306,13 +475,13 @@
                 // 数组/对象的默认值应当由一个工厂函数返回
                 propE: {
                     type: Object,
-                    default: function () {
+                    default() {
                         return { message: 'hello' }
                     }
                 },
                 // 自定义验证函数
                 propF: {
-                    validator: function (value) {
+                    validator(value) {
                         return value > 10
                     }
                 }
@@ -396,7 +565,169 @@
     * 组件之间循环引用。如果使用Vue.component()方法注册的组件（这种是全局注册），Vue框架会自己解决这个问题，如果使用webpack或browserify模块化管理工具，会报错：Failed to mount component: template or render function not defined. 该错误是因为组件之间循环引用导致管理工具不知道先导入哪个。解决方案是，在其中一个组件中，不直接import，在该组件的beforeCreate 生命周期钩子中才去注册所需要的子组件：
         ```js
         // treeFolder组件中动态注册子组件treeFolderContent
-        beforeCreate: function () {
+        beforeCreate() {
             this.$options.components.TreeFolderContents = require('./tree-folder-contents.vue')
         }
         ```
+* 过渡/动画
+    * Vue 在插入、更新或者移除 DOM 时，提供多种不同方式的应用过渡效果。包括以下工具：
+        * 在 CSS 过渡和动画中自动应用 class
+        * 可以配合使用第三方 CSS 动画库，如 Animate.css
+        * 在过渡钩子函数中使用 JavaScript 直接操作 DOM
+        * 可以配合使用第三方 JavaScript 动画库，如 Velocity.js
+    * 当插入或删除包含在 transition 组件中的元素时，Vue 将会做以下处理：
+        1. 自动嗅探目标元素是否应用了 CSS 过渡或动画，如果是，在恰当的时机添加/删除 CSS 类名。
+        2. 如果过渡组件提供了 JavaScript 钩子函数，这些钩子函数将在恰当的时机被调用。
+        3. 如果没有找到 JavaScript 钩子并且也没有检测到 CSS 过渡/动画，DOM 操作 (插入/删除) 在下一帧中立即执行。(注意：此指浏览器逐帧动画机制，和 Vue 的 nextTick 概念不同)
+    * 在进入/离开的过渡中，会有 6 个 class 切换，也可以通过设置transition元素的属性指定class（可以在属性值中设置第三方css动画的class名称）。
+        1. v-enter（对应的属性：enter-class）：定义进入过渡的开始状态。在元素被插入时生效，在下一个帧移除。
+        2. v-enter-active（对应的属性：enter-active-class）：定义过渡的状态。在元素整个过渡过程中作用，在元素被插入时生效，在 transition/animation 完成之后移除。这个类可以被用来定义过渡的过程时间，延迟和曲线函数。
+        3. v-enter-to（对应的属性：enter-to-class）: 2.1.8版及以上 定义进入过渡的结束状态。在元素被插入一帧后生效 (于此同时 v-enter 被删除)，在 transition/animation 完成之后移除。
+        4. v-leave（对应的属性：leave-class）: 定义离开过渡的开始状态。在离开过渡被触发时生效，在下一个帧移除。
+        5. v-leave-active（对应的属性：leave-active-class）：定义过渡的状态。在元素整个过渡过程中作用，在离开过渡被触发后立即生效，在 transition/animation 完成之后移除。这个类可以被用来定义过渡的过程时间，延迟和曲线函数。
+        6. v-leave-to（对应的属性：leave-to-class）: 2.1.8版及以上 定义离开过渡的结束状态。在离开过渡被触发一帧后生效 (于此同时 v-leave 被删除)，在 transition/animation 完成之后移除。  
+        ![过渡/动画切换](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-transition.png)
+        > 注意：对于这些在 enter/leave 过渡中切换的类名，v- 是这些类名的前缀。使用transition元素时，增加name属性可以重置前缀，比如：增加name="my-transition"，那么v-enter会被替换为my-transition-enter。
+    * transition的钩子函数：
+        beforeEnter(el)
+        enter(el, done)
+        afterEnter(el)
+        enterCancelled(el)
+        beforeLeave(el)
+        leave(el, done)
+        afterLeave(el)
+        leaveCancelled(el)
+        > 注意：
+        >* 当只用 JavaScript 过渡的时候， 在 enter 和 leave 中，回调函数 done 是必须的 。否则，它们会被同步调用，过渡会立即完成  
+        >* 推荐对于仅使用 JavaScript 过渡的transition元素添加 v-bind:css="false"，Vue 会跳过 CSS 的检测。可以避免过渡过程中 CSS 的影响。
+    * 过渡模式
+        1. in-out：新元素先进行过渡，完成之后当前元素过渡离开
+        1. out-in：当前元素先进行过渡，完成之后新元素过渡进入
+        ```html
+        <transition name="fade" mode="out-in">
+        <!-- ... the buttons ... -->
+        </transition>
+        ```
+    * 列表过渡——`<transition-group>`
+        * 不同于`<transition>`，它会以一个真实元素呈现：默认为一个`<span>`。你也可以通过 tag 属性更换为其他元素。
+        * 内部元素**总是需要提供唯一的key属性值**（这是由v-for指令决定的）
+        * 进入和离开的过渡使用的 CSS 类名与`<transition>`一致
+        * 新增加定位过渡class：v-move——在元素的改变定位的过程中应用
+        * 列表过渡是Vue 使用了一个叫 FLIP 简单的动画队列，可以使用 transforms 将元素从之前的位置平滑过渡新的位置。
+            > 注意：使用 FLIP 过渡的元素不能设置为 display: inline 。作为替代方案，可以设置为 display: inline-block 或者放置于 flex 中
+* 混合。当组件和混合对象含有同名选项时，这些选项将以恰当的方式混合。
+    1. 同名钩子函数将混合为一个数组，因此都将被调用。另外，混合对象的钩子将在组件自身钩子之前调用 
+    ```js
+    var mixin = {
+        created: function () {
+            console.log('混合对象的钩子被调用')
+        }
+    }
+
+    new Vue({
+        mixins: [mixin],
+        created: function () {
+            console.log('组件钩子被调用')
+        }
+    })
+
+    // => "混合对象的钩子被调用"
+    // => "组件钩子被调用"
+    ```
+    1. 值为对象的选项，例如 methods, components 和 directives，将被混合为同一个对象。两个对象的属性键名冲突时，取组件对象的键值对
+    ```js
+    var mixin = {
+    methods: {
+        foo: function () {
+        console.log('foo')
+        },
+        conflicting: function () {
+        console.log('from mixin')
+        }
+    }
+    }
+
+    var vm = new Vue({
+    mixins: [mixin],
+    methods: {
+        bar: function () {
+        console.log('bar')
+        },
+        conflicting: function () {
+        console.log('from self')
+        }
+    }
+    })
+
+    vm.foo() // => "foo"
+    vm.bar() // => "bar"
+    vm.conflicting() // => "from self"
+    ```
+* 自定义指令
+    * 在 Vue2.0 中，代码复用和抽象的主要形式是组件。如果需要对普通 DOM 元素进行底层操作，才会用到自定义指令
+    * 自定义指令可以全局注册（Vue.directive()），也可以在组件里局部注册(directives: {})
+    * 自定义指令定义对象可以提供如下几个钩子函数 (均为可选)：
+        * bind：只调用一次，指令第一次绑定到元素时调用。在这里可以进行一次性的初始化设置。
+        * inserted：被绑定元素插入父节点时调用 (仅保证父节点存在，但不一定已被插入文档中)。
+        * update：所在组件的 VNode 更新时调用，但是可能发生在其子 VNode 更新之前。指令的值可能发生了改变，也可能没有。但是你可以通过比较更新前后的值来忽略不必要的模板更新。
+        * componentUpdated：指令所在组件的 VNode 及其子 VNode 全部更新后调用。
+        * unbind：只调用一次，指令与元素解绑时调用。
+    * 自定义指令钩子函数的参数：
+        * el：指令所绑定的元素，可以用来直接操作 DOM 。
+        * binding：一个对象，包含以下属性：
+        * name：指令名，不包括 v- 前缀。
+        * value：指令的绑定值，例如：v-my-directive="1 + 1" 中，绑定值为 2。
+        * oldValue：指令绑定的前一个值，仅在 update 和 componentUpdated 钩子中可用。无论值是否改变都可用。
+        * expression：字符串形式的指令表达式。例如 v-my-directive="1 + 1" 中，表达式为 "1 + 1"。
+        * arg：传给指令的参数，可选。例如 v-my-directive:foo 中，参数为 "foo"。
+        * modifiers：一个包含修饰符的对象。例如：v-my-directive.foo.bar 中，修饰符对象为 { foo: true, bar: true }。
+        * vnode：Vue 编译生成的虚拟节点。移步 VNode API 来了解更多详情。
+        * oldVnode：上一个虚拟节点，仅在 update 和 componentUpdated 钩子中可用。
+        > 注意：除了 el 之外，其它参数都应该是只读的，切勿进行修改。如果需要在钩子之间共享数据，建议通过元素的 dataset 来进行
+* 过滤器
+    * 过滤器可以用在两个地方：双花括号插值和 v-bind 表达式 (后者从 2.1.0+ 开始支持)
+    * 过滤器可以全局注册（Vue.filter()），也可以在组件里局部注册(filters: {})
+        ```html
+        <!-- 在双花括号中 -->
+        <div>{{ message | capitalize }}</div>
+        <!-- 在 `v-bind` 中 -->
+        <div v-bind:id="rawId | formatId"></div>
+        ```
+        ```js
+        filters: {
+            capitalize: function (value) {
+                if (!value) return ''
+                value = value.toString()
+                return value.charAt(0).toUpperCase() + value.slice(1)
+            }
+        }
+
+        Vue.filter('capitalize', function (value) {
+            // capitalize过滤器函数定义
+        })
+        ```
+    * 过滤器可以串联：表达式 message 的值将作为参数传入到filterA函数中。然后继续调用过滤器函数filterB，将 filterA 的结果传递到 filterB 中。
+        ```js
+        {{ message | filterA | filterB }}
+        ```
+    * 过滤器是 JavaScript 函数，因此可以接收多个参数。无论传递了几个参数，在函数体中接收的第一个参数永远是表达式值或上一个过滤器返回的值
+        ```html
+        <!-- filterA函数会接受三个参数：message的值，'arg1'，arg2的值 -->
+        <div>{{ message | filterA('arg1', arg2) }}</div>
+        ```
+* Vue.component和Vue.extend方法的区别：Vue.extend返回的是Vue组件构造器（说白了，extend方法就是将JSON转换成Vue能够识别的组件配置）。Vue.component返回的也是组件构造器（不是Vue实例），该方法用于生成Vue组件类，方法内部会自动调用Vue.extend
+    ```js
+    var constructor = Vue.extend({ /* ... */ };
+    // 全局注册组件，传入一个扩展过的构造器
+    Vue.component('my-component', constructor))
+
+    // 全局注册组件，传入一个选项对象 (自动调用 Vue.extend)
+    Vue.component('my-component', { /* ... */ })
+
+    // 获取注册的组件 (始终返回构造器)
+    var MyComponent = Vue.component('my-component')
+
+    // 这两种方法都是创建Vue实例
+    new MyComponent();
+    new Vue(MyComponent);
+    ```
