@@ -204,7 +204,7 @@
         }
         ```
     * 事件&按键修饰符
-        * .passive、.capture 和 .once事件修饰符, Vue 提供了相应的前缀
+        * .passive、.capture 和 .once事件修饰符, Vue 提供了相应的前缀  
             Modifier(s) | Prefix
             ----------- | -----------
             .passive| &
@@ -219,7 +219,7 @@
                 `~!mouseover`: this.doThisOnceInCapturingMode
             }
             ```
-        * 其他的修饰符，可以在事件处理函数中使用事件方法来解决
+        * 其他的修饰符，可以在事件处理函数中使用事件方法来解决  
             Modifier(s)	| Equivalent in Handler
             ----- | -----
             .stop|event.stopPropagation()
@@ -424,17 +424,17 @@
     ![父子组件通信关系图](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-props-events.png)
     **`注意在 JavaScript 中对象和数组是引用类型，指向同一个内存空间，如果 props 是一个对象或数组，在子组件内部改变它会影响父组件的状态。如果你这么做了，Vue 会在控制台给出警告`**
     * 子组件的components和prop，可以使用 kebab-case (短横线分隔命名)、camelCase (驼峰式命名) 或 PascalCase (单词首字母大写命名)。在 HTML 模板中（包括子组件名和v-bind的属性名），请使用 kebab-case。
-        ```js
+        ```jsx
         // 在组件定义中
-        template: '
+        template: "
             <kebab-cased-component></kebab-cased-component>
             <camel-cased-component></camel-cased-component>
             <pascal-cased-component></pascal-cased-component>
-        ',
+        ",
         props: ['myMessage'],
         components: {
             // 使用 kebab-case 注册
-            'kebab-cased-component': { /* ... */ },
+            "kebab-cased-component": { /* ... */ },
             // 使用 camelCase 注册
             camelCasedComponent: { /* ... */ },
             // 使用 PascalCase 注册
