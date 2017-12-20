@@ -105,4 +105,71 @@
     })
     ```
 * hash模式（默认）使用URL的hash来模拟一个完整的URL，缺点：地址栏不好看。  
-  history 模式，这种模式充分利用 history.pushState API 来完成 URL 跳转而无须重新加载页面，缺点：需要在服务端增加一个覆盖所有情况的[候选资源](https://router.vuejs.org/zh-cn/essentials/history-mode.html)：如果 URL 匹配不到任何静态资源，则应该返回同一个 index.html 页面，这个页面就是你 app 依赖的页面
+  history 模式，这种模式充分利用 history.pushState API 来完成 URL 跳转而无须重新加载页面，[而且当切换到新路由是，可以让页面滚动到顶部，或保持原先的位置](https://router.vuejs.org/zh-cn/advanced/scroll-behavior.html)。缺点：需要在服务端增加一个覆盖所有情况的[候选资源](https://router.vuejs.org/zh-cn/essentials/history-mode.html)：如果 URL 匹配不到任何静态资源，则应该返回同一个 index.html 页面，这个页面就是你 app 依赖的页面
+* 生命周期钩子函数
+    * 完整的导航流程
+        1. 导航被触发。
+        2. 在失活的组件里调用 beforeRouteLeave 钩子函数。
+        3. 调用全局的 beforeEach 钩子函数。
+        4. 在重用的组件里调用 beforeRouteUpdate 钩子函数 (2.2+)。
+        5. 在路由配置里调用 beforeEnter。
+        6. 解析异步路由组件。
+        7. 在被激活的组件里调用 beforeRouteEnter。
+        8. 调用全局的 beforeResolve 钩子函数 (2.5+)。
+        9. 导航被确认。
+        10. 调用全局的 afterEach 钩子。
+        11. 触发 DOM 更新。
+        12. 用创建好的实例调用 beforeRouteEnter 钩子函数中传给 next 的回调函数。
+    * 全局
+        * beforeEach：当一个导航触发时，全局前置钩子函数按照创建顺序调用。钩子函数是异步解析执行，此时导航在所有钩子函数 resolve 完之前一直处于等待中
+            ```js
+            const router = new VueRouter({ ... })
+
+            router.beforeEach((to, from, next) => {
+                // ...
+            })
+
+            /*
+             * to: Route: 即将要进入的目标 路由对象
+             * from: Route: 当前导航正要离开的路由
+             * next: Function: 一定要调用该方法来 resolve 这个钩子（确保要调用 next 方法，否则钩子就不会被 resolved）。执行效果依赖 next 方法的调用参数。
+                1. next(): 进行管道中的下一个钩子。如果全部钩子执行完了，则导航的状态就是 confirmed （确认的）。
+                2. next(false): 中断当前的导航。如果浏览器的 URL 改变了（可能是用户手动或者浏览器后退按钮），那么 URL 地址会重置到 from 路由对应的地址。
+                3. next('/') 或者 next({ path: '/' }): 跳转到一个不同的地址。当前的导航被中断，然后进行一个新的导航。
+                4. next(error): (2.4.0+) 如果传入 next 的参数是一个 Error 实例，则导航会被终止且该错误会被传递给 router.onError() 注册过的回调。
+             */
+            ```
+        * beforeResolve（2.5.0+）：在导航被确认之前，同时`在所有组件内钩子函数和异步路由组件被解析之后`，解析钩子函数就会被调用
+        * afterEach：导航完后触发。afterEach里面的每个钩子函数没有 next 参数，也就是说，不会改变导航本身
+    * 单个路由
+        * beforeEnter：等效于beforeEach里面的钩子函数，参数与beforeEach里的子函数一致
+            ```js
+            const router = new VueRouter({
+                routes: [{
+                    path: '/foo',
+                    component: Foo,
+                    beforeEnter: (to, from, next) => {
+                        // 参数同beforeEach里的子函数
+                    }
+                }]
+            })
+            ```
+    * 组件：所有的钩子函数都接受三个参数：to, from, next
+        * beforeRouteEnter：在渲染该组件的对应路由被 confirm 前调用，此时组件实例还没被创建，因此`在该函数中，不能获取组件实例this`。
+            ```js
+            beforeRouteEnter (to, from, next) {
+                // 下面语句执行时会报错
+                this.$route;
+
+                // 在导航被确认的时候执行回调，并且会把组件实例作为回调方法的参数。
+                next(vm => {
+                    // 通过 `vm` 访问组件实例
+                })
+            }
+            ```
+        * beforeRouteUpdate(2.2.0+)：在url路径改变，且该组件被复用时调用（只是参数改变，配置的路由path没变）。该函数可以访问this。
+        * beforeRouteLeave：导航离开该组件的对应路由时调用。该函数可以访问this。这个钩子函数通常用来禁止用户在还未保存修改前突然离开。可以通过 next(false) 来取消导航
+* 路由与Ajax的结合
+    * 导航完成之后获取：先完成导航，然后在接下来的组件生命周期钩子中（推荐用created函数，mounted有点儿晚，不建议在mounted中发送Ajax请求）获取数据。界面会先跳转，然后在数据获取期间显示『加载中』之类的指示。
+    * 导航完成之前获取：导航完成前，在路由进入的钩子函数中（路由配置里的beforeEnter或组件里的beforeRouteEnter）获取数据，在数据获取成功后调用 next 执行导航。界面会停留在当前的界面，等待获取数据完成后再跳转，如果服务器返回时间过长，不建议这种方式。
+* 当打包构建应用时，如果包很多，导致打包后js文件会变得非常大，影响页面加载。如果想把不同路由对应的组件分割成不同的代码块，然后当路由被访问的时候才加载对应组件，需要使用Vue的异步组件和Webpack的代码分割功能，即：[路由懒加载](https://router.vuejs.org/zh-cn/advanced/lazy-loading.html)
