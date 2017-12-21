@@ -172,4 +172,4 @@
 * 路由与Ajax的结合
     * 导航完成之后获取：先完成导航，然后在接下来的组件生命周期钩子中（推荐用created函数，mounted有点儿晚，不建议在mounted中发送Ajax请求）获取数据。界面会先跳转，然后在数据获取期间显示『加载中』之类的指示。
     * 导航完成之前获取：导航完成前，在路由进入的钩子函数中（路由配置里的beforeEnter或组件里的beforeRouteEnter）获取数据，在数据获取成功后调用 next 执行导航。界面会停留在当前的界面，等待获取数据完成后再跳转，如果服务器返回时间过长，不建议这种方式。
-* 当打包构建应用时，如果包很多，导致打包后js文件会变得非常大，影响页面加载。如果想把不同路由对应的组件分割成不同的代码块，然后当路由被访问的时候才加载对应组件，需要使用Vue的异步组件和Webpack的代码分割功能，即：[路由懒加载](https://router.vuejs.org/zh-cn/advanced/lazy-loading.html)
+* 当打包构建应用时，如果包很多，导致打包后js文件会变得非常大，影响页面加载。如果想把不同路由对应的组件分割成不同的代码块，然后当路由被访问的时候才加载对应组件，需要使用Vue的异步组件和Webpack的代码分割功能，即：[纯客户端路由懒加载](https://router.vuejs.org/zh-cn/advanced/lazy-loading.html)，[SSR端路由和代码分割](https://ssr.vuejs.org/zh/routing.html)
