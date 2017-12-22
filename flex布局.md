@@ -49,3 +49,4 @@
         * align-self：允许单个项目有与其他项目不一样的对齐方式，覆盖align-items属性。默认值为auto，表示继承父元素的align-items属性，如果没有父元素，则等同于stretch。该属性有6个值，除了auto，其他都与align-items属性完全一致
 * 范例
     [dynamic with header and footer](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/dynamic_with_header_and_footer.html)
+    ![效果图](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/flex-dynamic-with-header-and-footer.png)
