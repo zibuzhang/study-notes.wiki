@@ -47,3 +47,5 @@
         * flex-basis：定义了在分配多余空间之前，项目占据的主轴空间（main size）。浏览器根据这个属性，计算主轴是否有多余空间。它的默认值为auto，即项目的本来大小。如果设定固定值（比如：100px），项目将占据固定空间
         * flex：是flex-grow, flex-shrink 和 flex-basis的简写，默认值为0 1 auto。后两个属性可选。该属性有两个快捷值：auto (1 1 auto) 和 none (0 0 auto)
         * align-self：允许单个项目有与其他项目不一样的对齐方式，覆盖align-items属性。默认值为auto，表示继承父元素的align-items属性，如果没有父元素，则等同于stretch。该属性有6个值，除了auto，其他都与align-items属性完全一致
+* 范例
+    [dynamic with header and footer](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/dynamic_with_header_and_footer.html)

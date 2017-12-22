@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            height: 100%;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .header {
+            flex-basis: 50px;
+            background: rgba(255, 0, 0, 0.445);
+        }
+
+        .body {
+            flex-grow: 1;
+            display: flex;
+        }
+
+        .footer {
+            flex-basis: 50px;
+            background: rgba(0, 255, 255, 0.562);
+        }
+
+        .left {
+            flex-shrink: 0;
+            flex-basis: 100px;
+            background: rgba(0, 128, 0, 0.623);
+        }
+
+        .center {
+            flex-grow: 1;
+            background: rgba(0, 0, 255, 0.527);
+            display: inline-flex;
+            justify-content: center;
+        }
+
+        .center-content {
+            align-self: center;
+        }
+
+        .right {
+            flex-shrink: 0;
+            flex-basis: 100px;
+            background-color: chocolate;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="header">header</div>
+        <div class="body">
+            <div class="left">left</div>
+            <div class="center">
+                <div class="center-content">center</div>
+            </div>
+            <div class="right">right</div>
+        </div>
+        <div class="footer">footer</div>
+    </div>
+</body>
+
+</html>
