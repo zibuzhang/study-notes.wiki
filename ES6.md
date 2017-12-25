@@ -1,3 +1,198 @@
+* Number & Math
+    * 增加Number.isFinite和Number.isNaN方法。与全局方法 isFinite()和 isNaN()的区别在于，传统方法先调用 Number() 将非数值的值转为数值，再进行判断，而这两个新方法只对数值有效，非数值一律返回false。
+        ```js
+        isFinite(25) // true
+        isFinite("25") // true
+        Number.isFinite(25) // true
+        Number.isFinite("25") // false
+
+        isNaN(NaN) // true
+        isNaN("NaN") // true
+        Number.isNaN(NaN) // true
+        Number.isNaN("NaN") // false
+        ```
+    * 增加Number.parseInt()和Number.parseFloat()方法
+    * 增加Number.isInteger() 用来判断一个值是否为整数。在 JavaScript 内部，整数和浮点数是同样的储存方法，所以 3 和 3.0 被视为同一个值。
+    * 增加Math.trunc 方法，用于去除一个数的小数部分，返回整数部分（不四舍五入）。
+        ```js
+        Math.trunc(4.1) // 4
+        Math.trunc(4.9) // 4
+        Math.trunc(-4.1) // -4
+        Math.trunc(-4.9) // -4
+        ```
+    * 增加Math.sign 方法，用来判断一个数到底是正数、负数、还是零。如果参数为正数，返回 +1；参数为负数，返回 -1；参数为 0，返回 0；参数为 NaN，返回 NaN。
+* 字符串
+    * JavaScript 内部，字符以 UTF-16 的格式储存，每个字符固定为 2 个字节。对于那些需要 4 个字节储存的字符（Unicode 码点大于 0xFFFF 的字符），JavaScript 会认为它们是两个字符
+    * 字符串实例的 codePointAt 方法是测试一个字符由两个字节还是由四个字节组成的最简单方法
+        ```js
+        function is32Bit(c) {
+            return c.codePointAt(0) > 0xFFFF;
+        }
+
+        is32Bit("𠮷") // true
+        is32Bit("a") // false
+        ```
+    * String.fromCharPoint 方法，用于从码点返回对应字符
+        ```js
+        // "𠮷"
+        String.fromCodePoint(0x20BB7)
+        ```
+    * 字符串实例的 at 方法，可以识别 Unicode 编号大于 0xFFFF 的字符，返回正确的字符
+        ```js
+        '𠮷'.charAt(0)
+        // '\uD842'。charAt 方法返回的是 UTF-16 编码的第一个字节
+
+        '𠮷'.at(0)
+        // '𠮷'
+        ```
+    * 增加了几个判断指定字符/串是否存在的方法。这三个方法都支持第二个参数，表示开始搜索的位置。
+        * includes()：返回布尔值，表示是否找到了参数字符串。
+        * startsWith()：返回布尔值，表示参数字符串是否在源字符串的头部。
+        * endsWith()：返回布尔值，表示参数字符串是否在源字符串的尾部
+    * 增加 repeat(n) 方法，该方法返回一个新字符串，表示将原字符串重复 n 次。    
+* 正则表达式
+    * u 修饰符
+        * 解决“通配符：.”、“量词（如：{1,3}）”、“预定义字符（如：\S）”无法匹配四字节字符的问题
+            ```js
+            var s = "𠮷";
+
+            /^.$/.test(s) // false
+            /^.$/u.test(s) // true
+
+            /a{2}/.test('aa') // true
+            /a{2}/u.test('aa') // true
+            /𠮷{2}/.test('𠮷𠮷') // false
+            /𠮷{2}/u.test('𠮷𠮷') // true
+
+            /^\S$/.test(s) // false
+            /^\S$/u.test(s) // true
+            ```
+        * Unicode字符表示法（\u后面跟大括号）,必须使用u修饰符才能识别
+            ```js
+            /\u{61}/.test('a') // false
+            /\u{61}/u.test('a') // true
+            /\u{20BB7}/u.test('𠮷') // true
+            ```
+    * y 修饰符
+        * 它的作用与 g 修饰符类似，也是全局匹配，后一次匹配都从上一次匹配成功的下一个位置开始，不同之处在于，g 修饰符只要剩余位置中存在匹配就可，而 y 修饰符确保匹配必须从剩余的字符的第一个位置开始。
+            ```js
+            var s = "aaa_aa_a";
+            var r1 = /a+/g;
+            var r2 = /a+/y;
+
+            r1.exec(s) // ["aaa"]
+            r2.exec(s) // ["aaa"]
+
+            r1.exec(s) // ["aa"]
+            r2.exec(s) // null  // 因为剩余字符从“_”开始，所以y修饰符无法匹配“a+”
+
+            // 修改一下正则表达式
+            var r = /a+_/y;
+
+            r.exec(s) // ["aaa_"]
+            r.exec(s) // ["aa_"]
+            ```
+        * 正则对象多了 sticky 属性，表示是否设置了 y 修饰符。
+            ```js
+            r.sticky // true
+            ```
+* Array
+    * Array.from：将两类对象转为真正的数组：类似数组的对象（array-like object）和可遍历（iterable）的对象（包括ES6新增的数据结构 Set 和 Map）。  
+        第1个参数：要转换的对象  
+        第2个参数（可选）：作用类似于数组的 map 方法，用来对每个元素进行处理。
+        ```js
+        // 将函数的 arguments 对象，转为数组。
+        function foo() {
+            var args = Array.from( arguments );
+        }
+        foo( "a", "b", "c" );
+
+        // 任何有 length 属性的对象，都可以通过 Array.from 方法转为数组。
+        Array.from({ 0: "a", 1: "b", 2: "c", length: 3 });
+        // [ "a", "b" , "c" ]
+        ```
+    * Array.of：将一组值，转换为数组。是弥补数组构造函数 Array() 的不足。因为参数个数不少于 2 个，Array() 才会返回由参数组成的新数组
+        ```js
+        Array() // []
+        Array(3) // [undefined, undefined, undefined]
+        Array(3,11,8) // [3, 11, 8]
+        ```
+    * 数组实例的 find() 和 findIndex()：找出第一个符合条件的数组成员或该成员所在的索引。  
+        第一个参数：是一个回调函数（回调函数接受三个参数，依次为当前的值、当前的位置和原数组），所有数组成员依次执行该回调函数，直到找出第一个返回值为 true 的成员，然后返回该成员。如果没有符合条件的成员，则返回 undefined  
+        第二个参数（可选）：用来绑定回调函数的 this 对象
+    * 数组实例的 fill()：使用给定值，填充一个数组。此方法用于数组的初始化非常方便。数组中已有的元素，会被全部抹去  
+        第一个参数：要填充的内容  
+        第二个和第三个参数（可选）：用于指定填充的起始位置和结束位置。
+        ```js
+        ['a', 'b', 'c'].fill(7)
+        // [7, 7, 7]
+
+        new Array(3).fill(7)
+        // [7, 7, 7]
+
+        ['a', 'b', 'c'].fill(7, 1, 2)
+        // ['a', 7, 'c']
+        ```
+    * 数组实例的 entries()，keys() 和 values()： 用于遍历数组。它们都返回一个遍历器：keys() 是对键名（索引）的遍历、values() 是对键值（数组项）的遍历，entries() 是对键值对（索引，数组项）的遍历
+* Object
+    * Object.is()：用来比较两个值是否严格相等。它与严格比较运算符（===）的行为基本一致，不同之处只有两个：一是 +0 不等于 -0，二是 NaN 等于自身
+        ```js
+        +0 === -0 //true
+        NaN === NaN // false
+
+        Object.is(+0, -0) // false
+        Object.is(NaN, NaN) // true
+        ```
+    * Object.assign 方法用来将源对象（source）的所有可枚举属性，复制到目标对象（target）  
+        第一个参数是目标对象，从第二个参数开始都是源对象。只要有一个参数不是对象，就会抛出 TypeError 错误。
+        * 为对象添加属性和方法
+            ```js
+            class Point {
+                constructor(x, y) {
+                    Object.assign(this, {x, y});
+                }
+            }
+
+            Object.assign(SomeClass.prototype, {
+                someMethod(arg1, arg2) {
+                    ···
+                },
+                anotherMethod() {
+                    ···
+                }
+            });
+
+            // 等同于下面的写法
+            SomeClass.prototype.someMethod = function (arg1, arg2) {
+                ···
+            };
+            SomeClass.prototype.anotherMethod = function () {
+                ···
+            };
+            ```
+        * 克隆对象。不过，只能克隆原始对象自身的值，不能克隆它继承的值，或者嵌套对象（数组里嵌套对象）
+            ```js
+            // 如果希望clone时，保持原有继承链，可以使用如下方法
+            function clone(origin) {
+                let originProto = Object.getPrototypeOf(origin);
+                return Object.assign(Object.create(originProto), origin);
+            }
+            ```
+        * 合并多个对象
+            ```js
+            const merge = (...sources) => Object.assign({}, ...sources);
+            ```
+        * 为属性指定默认值
+            ```js
+            const DEFAULTS = {
+                logLevel: 0,
+                outputFormat: 'html'
+            };
+
+            function processContent(options) {
+                let options = Object.assign({}, DEFAULTS, options);
+            }
+            ```
 * ES6对象定义声明。例如：
     ```
     var a = 'abc'
@@ -64,20 +259,175 @@
         var a = new A(); // logs "A"
         var b = new B(); // logs "B"
         ```
-* "..."后面必须跟数组。用于解析数组里的每一个元素（代替arguments）
-    ```
-        function f(x, ...y) {
-            // y is an Array
-            return x * y.length;
-        }
-        f(3, "hello", true) === 6
+* 解构
+    * 如果解构不成功，变量的值就等于 undefined。
+        ```js
+        // 以下几种情况都属于解构不成功，foo 的值都会等于 undefined
+        var [foo] = [];
+        var [foo] = 1;
+        var [foo] = false;
+        var [foo] = NaN;
+        var [bar, foo] = [1];        
+        ```
+    * 如果对 undefined 或 null 进行解构，会报错
+        ```js
+        // 报错
+        let [foo] = undefined;
+        let [foo] = null;
+        ```
+    * 解构不仅可以用于数组，还可以用于对象。两者的区别：数组的元素是按次序排列的，变量的取值由它的位置决定；而对象的属性没有次序，变量必须与属性同名，才能取到正确的值。
+        ```js
+        let [x, y] = [1, 2, 3];
+        x // 1
+        y // 2
 
-        function f(x, y, z) {
-            return x + y + z;
-        }
-        // Pass each elem of array as argument
-        f(...[1,2,3]) === 6
-    ```
+        let [a, [b], d] = [1, [2, 3], 4];
+        a // 1
+        b // 2
+        d // 4
+
+        var { bar, foo } = { foo: "aaa", bar: "bbb" };
+        foo // "aaa"
+        bar // "bbb"
+
+        var { baz } = { foo: "aaa", bar: "bbb" };
+        baz // undefined
+        ```
+    * 如果解构用于对象，且变量名与属性名不同，如果想赋值成功，需要做如下修改：
+        ```js
+        var { bar: baz } = { foo: "aaa", bar: "bbb" };
+        baz // "aaa"
+        ```
+    * 对象的解构赋值，可以很方便地将现有对象的方法，赋值到某个变量。比如：
+        ```js
+        // 将 Math 对象的对数、正弦、余弦三个方法，赋值到对应的变量上，使用起来就会方便很多
+        let { log, sin, cos } = Math;
+        ```
+    * 字符串的解构
+        ```js
+        const [a, b, c, d, e] = 'hello';
+        a // "h"
+        b // "e"
+        c // "l"
+        d // "l"
+        e // "o"
+
+        // 类似数组的对象都有一个 length 属性，因此还可以对这个属性解构赋值
+        let {length : len} = 'hello';
+        len // 5
+        ```
+    * 解构赋值用途
+        * 交换变量的值
+            ```js
+            [x, y] = [y, x];
+            ```
+        * 接收函数返回的多个值
+            ```js
+            // 返回一个数组
+            function example() {
+                return [1, 2, 3];
+            }
+            var [a, b, c] = example();
+
+            // 返回一个对象
+            function example() {
+                return {
+                    foo: 1,
+                    bar: 2
+                };
+            }
+            var { foo, bar } = example();
+            ```
+        * 将一组函数参数与变量名对应起来
+            ```js
+            // 参数是一组有次序的值
+            function f([x, y, z]) { ... }
+            f([1, 2, 3])
+
+            // 参数是一组无次序的值
+            function f({x, y, z}) { ... }
+            f({x:1, y:2, z:3})
+            ```
+        * 提取 JSON 数据
+            ```js
+            var jsonData = {
+                id: 42,
+                status: "OK",
+                data: [867, 5309]
+            }
+
+            let { id, status, data: number } = jsonData;
+
+            console.log(id, status, number)
+            // 42, OK, [867, 5309]
+            ```
+        * 利用解构+默认值，解决函数体中对参数是否为空的判断
+            ```js
+            jQuery.ajax = function (url, {
+                async = true,
+                beforeSend = function () {},
+                cache = true,
+                complete = function () {},
+                crossDomain = false,
+                global = true,
+                // ... more config
+            }) {
+                // 避免了在函数体内部再写var async = arguments[1].async || true;这样的语句
+            };
+            ```
+        * 只想获取键值对对象的键或值
+            ```js
+            // 获取键值对
+            for (let [key, value] of map) {
+                console.log(key + " is " + value);
+            }
+            // 获取键名
+            for (let [key] of map) {
+                // ...
+            }
+
+            // 获取键值
+            for (let [,value] of map) {
+                // ...
+            }
+            ```
+        * 导入模块中部分内容
+            import { mapGetters, mapActions} from vuex
+* 默认值
+    * 默认值只适用于解构赋值和定义函数的形参
+    * 默认值只有实际的值是undefined才起作用，null是作为有效值使用
+        ```js
+        var [x = 1] = [undefined];
+        x // 1
+
+        var [x = 1] = [null];
+        x // null
+        ```
+* Rest & Spread（...运算符）
+    * "..."后面必须跟数组。用于解析数组里的每一个元素（代替arguments）
+        ```
+            function f(x, ...y) {
+                // y is an Array
+                return x * y.length;
+            }
+            f(3, "hello", true) === 6
+
+            function f(x, y, z) {
+                return x + y + z;
+            }
+            // Pass each elem of array as argument
+            f(...[1,2,3]) === 6
+        ```
+    * “...”出现在赋值语句“=”的左边，“=”右侧则提供多个元素。反之，“...”出现在赋值语句“=”的右边，“=”左侧则提供多个元素
+        ```js
+        let [head, ...tail] = [1, 2, 3, 4];
+        head // 1
+        tail // [2, 3, 4]
+
+        let [a, , c] = ...tail;
+        a // 2
+        c // 4
+        ```
 * let和const的作用域是{}范围内，var和Symbol作用域是function内
     ```
         function f() {        
@@ -104,7 +454,7 @@
         console.log(key)
     ```
 * import 
-    * 当你 import *时，导入的其实是一个模块命名空间对象，模块将它的所有属性都导出了
+    * 当你 import * 时，导入的其实是一个模块命名空间对象，模块将它的所有属性都导出了
     ```
     import * as cows from 'cows';
     // 使用方法
