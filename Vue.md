@@ -355,7 +355,7 @@
                 },
                 methods: {
                     byChecked(event) {
-                        this.emit('change', event.target.value);
+                        this.$emit('change', event.target.value);
                     }
                 }
             })
@@ -426,7 +426,7 @@
     * 父子组件通信关系图  
     ![父子组件通信关系图](https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-props-events.png)
     **`注意在 JavaScript 中对象和数组是引用类型，指向同一个内存空间，如果 props 是一个对象或数组，在子组件内部改变它会影响父组件的状态。如果你这么做了，Vue 会在控制台给出警告`**
-    * 子组件的components和prop，可以使用 kebab-case (短横线分隔命名)、camelCase (驼峰式命名) 或 PascalCase (单词首字母大写命名)。在 HTML 模板中（包括子组件名和v-bind的属性名），请使用 kebab-case。
+    * 子组件的components和prop，可以使用 kebab-case (短横线分隔命名)、camelCase (驼峰式命名) 或 PascalCase (单词首字母大写命名)。`在 HTML 模板中（包括子组件名和v-bind的属性名），请使用 kebab-case。对于子组件的emit事件，在父组件的HTML模板中，一定要与子组件emit事件名相同，这点与props不一致。`
         ```jsx
         // 在组件定义中
         template: "
