@@ -14,3 +14,7 @@
     >        * 只有在需要覆盖全站必须应用的样式，或外部 css（例如引用的 ExtJs 或者 YUI ）的特定页面中使用 !important
     >        * 永远不要在全站范围的 css 上使用 !important
     >        * 永远不要在你的插件中使用 !important
+
+### 伪元素
+1. 常用于增加icon
+1. 不支持伪元素的html标签：input（在Chrome中，type为checkebox和radio居然支持，这个可能是一个bug吧）、textarea、select、img、iframe
