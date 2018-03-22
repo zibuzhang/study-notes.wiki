@@ -18,3 +18,6 @@
 ### 伪元素
 1. 常用于增加icon
 1. 不支持伪元素的html标签：input（在Chrome中，type为checkebox和radio居然支持，这个可能是一个bug吧）、textarea、select、img、iframe
+
+### 其他
+1. 想让两个form元素（比如：input和button）紧密挨着，可以将这两个元素都设置为相同方向的float，然后在这两个元素后面再添加一个元素，给新添加的元素设置clear: both清除浮动
