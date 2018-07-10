@@ -5,6 +5,7 @@
     1. 你不能直接改变 store 中的状态。改变 store 中的状态的唯一途径就是显式地提交 (commit) mutation。这样使得我们可以方便地跟踪每一个状态的变化，从而让我们能够实现一些工具帮助我们更好地了解我们的应用。
 * State
     * state最好使用function声明，function每次都能返回一个新的对象，这样避免state与其他对象引用同一个地址
+    * 在组件内监听state的改变（watch或computed），是在mounted生命周期函数之后才会触发
     * mapState方法返回的是一个对象，可以接受的参数为字符串数组或对象：
         ```js
         import { mapState } from 'vuex'

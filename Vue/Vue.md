@@ -232,17 +232,20 @@
             Keys：.enter, .13|if (event.keyCode !== 13) return (change 13 to another key code for other key modifiers)
             Modifiers Keys: .ctrl, .alt, .shift, .meta|if (!event.ctrlKey) return (change ctrlKey to altKey, shiftKey, or metaKey, respectively)
 * data属性：对于自定义组件，在定义时，data一定是function。因为每创建一次当前组件，就会实例化（function返回一个新对象）一次，这样保证虽然是从同一个组件实例化的，但每个组件里的data又是独立的。如果不是function，就会出现从同一个组件实例化的多个子组件使用同一个data，一个组件的data属性改变了，所有其他实例化组件都改变的问题
-* 计算属性与方法的区别  
-    两种方式的最终结果确实是完全相同的。然而，不同的是`计算属性是基于它们的依赖进行缓存的`。计算属性只有在它的相关依赖发生改变时才会重新求值。这就意味着只要 data（含props和state）中的依赖还没有发生改变，多次访问同一个计算属性会立即返回之前的计算结果，而不必再次执行函数。  
-    如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。
-    ```javascript
-    computed: {
-        // 该计算属性将不被缓存，因为Date.now()不是响应式依赖
-        now() {
-            return Date.now()
+* 计算属性
+    * 在生命周期函数中的执行顺序：在created之后，beforeMount之前
+    * 与方法的区别  
+        两种方式的最终结果确实是完全相同的。然而，不同的是`计算属性是基于它们的依赖进行缓存的`。计算属性只有在它的相关依赖发生改变时才会重新求值。这就意味着只要 data（含props和state）中的依赖还没有发生改变，多次访问同一个计算属性会立即返回之前的计算结果，而不必再次执行函数。  
+        如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。
+        ```javascript
+        computed: {
+            // 该计算属性将不被缓存，因为Date.now()不是响应式依赖
+            now() {
+                return Date.now()
+            }
         }
-    }
-    ```
+        ```
+
 * Vue 不能检测以下变动
     * 数组
         1. 当你利用索引直接设置一个项时，例如：vm.items[indexOfItem] = newValue  
