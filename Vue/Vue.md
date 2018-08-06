@@ -1,5 +1,6 @@
 * 生命周期图示：初始化事件和实例生命周期、数据监听、编译模板、挂载实例到DOM、在数据变化时更新DOM等  
 <img width="500" alt="生命周期图示" src="https://raw.githubusercontent.com/wiki/zibuzhang/study-notes/image/Vue-lifecycle.png" />
+    > 注：如果有子组件，create是从外到内，mount是从内到外。在父组件beforeMount之后调用子组件的beforeCreate,created、beforeMount、mounted，然后再调用父组件的mounted
 
 * Vue异步执行DOM更新的原因(如果想立即更新，可以调用Vue.nextTick或在组件中调用this.$nextTick方法)
     1. 只要观察到数据变化，Vue 将开启一个队列，并缓冲在同一事件循环中发生的所有数据改变。如果同一个 watcher 被多次触发，只会被推入到队列中一次。这种在缓冲时去除重复数据对于避免不必要的计算和 DOM 操作上非常重要。然后，在下一个的事件循环“tick”中，Vue 刷新队列并执行实际 (已去重的) 工作。

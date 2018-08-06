@@ -113,12 +113,12 @@
         3. 调用全局的 beforeEach 钩子函数。
         4. 在重用的组件里调用 beforeRouteUpdate 钩子函数 (2.2+)。
         5. 在路由配置里调用 beforeEnter。
-        6. 解析异步路由组件。
+        6. 解析异步路由组件。（比如：import('../components/Main.vue')）
         7. 在被激活的组件里调用 beforeRouteEnter。
         8. 调用全局的 beforeResolve 钩子函数 (2.5+)。
         9. 导航被确认。
         10. 调用全局的 afterEach 钩子。
-        11. 触发 DOM 更新。
+        11. 触发 DOM 更新（开始调用组件的beforeCreate以及后续的生命周期函数）。
         12. 用创建好的实例调用 beforeRouteEnter 钩子函数中传给 next 的回调函数。
     * 全局
         * beforeEach：当一个导航触发时，全局前置钩子函数按照创建顺序调用。钩子函数是异步解析执行，此时导航在所有钩子函数 resolve 完之前一直处于等待中
