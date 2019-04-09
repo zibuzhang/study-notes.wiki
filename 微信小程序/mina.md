@@ -12,7 +12,7 @@
     outer view <view id="inner" bind:tap="handleTap3" capture-catch:tap="handleTap2"> inner view </view>
 </view>
 <!-- 点击inner view，只执行：1 -->
-<view id="outer" bind:catch="handleTap4" capture-bind:tap="handleTap1">
+<view id="outer" bind:tap="handleTap4" capture-catch:tap="handleTap1">
     outer view <view id="inner" bind:tap="handleTap3" capture-bind:tap="handleTap2"> inner view </view>
 </view>
 ```
@@ -25,7 +25,7 @@
 
 ### 其他
 
--   并非全量发布之后，用户就会立即更新到最新版的小程序，这是因为微信客户端存有旧版本小程序包缓存。用户在使用小程序时会优先打开本地的小程序包，微信客户端在某些特定的时机异步去更新最新的小程序包。一般我们认为全量发布的 24 小时后，所有用户才会真正使用到最新版的小程序。
+-   全量发布之后，用户不会立即更新到最新版的小程序，这是因为微信客户端存有旧版本小程序包缓存。用户在使用小程序时会优先打开本地的小程序包，微信客户端在某些特定的时机异步去更新最新的小程序包。一般我们认为全量发布的 24 小时后，所有用户才会真正使用到最新版的小程序。
 
 -   如果一个页面被多次创建，并不会使得这个页面所在的 JS 文件被执行多次，而仅仅是根据初始数据多生成了一个页面实例（this），在页面 JS 文件中直接定义的变量，在所有这个页面的实例间是共享的。
 
