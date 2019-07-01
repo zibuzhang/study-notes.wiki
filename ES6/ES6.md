@@ -260,6 +260,13 @@
         var b = new B(); // logs "B"
         ```
 * 解构
+    * 先计算再赋值。例如：
+        ```
+        let [a, b] = [0, 1];
+        [a, b] = [b, a+b]
+        console.log(a)  //1
+        console.log(b)  //1
+        ```
     * 如果解构不成功，变量的值就等于 undefined。
         ```js
         // 以下几种情况都属于解构不成功，foo 的值都会等于 undefined
@@ -375,7 +382,7 @@
                 // 避免了在函数体内部再写var async = arguments[1].async || true;这样的语句
             };
             ```
-        * 只想获取键值对对象的键或值
+        * for of遍历时可以获取键值对对象的键或值
             ```js
             // 获取键值对
             for (let [key, value] of map) {
@@ -392,7 +399,9 @@
             }
             ```
         * 导入模块中部分内容
+            ```js
             import { mapGetters, mapActions} from vuex
+            ```
 * 默认值
     * 默认值只适用于解构赋值和定义函数的形参
     * 默认值只有实际的值是undefined才起作用，null是作为有效值使用
@@ -501,24 +510,8 @@
         * 调用Symbol()。正如我们上文中所讨论的，这种方式每次调用都会返回一个新的唯一symbol。
         * 调用Symbol.for(string)。这种方式会访问symbol注册表，其中存储了已经存在的一系列symbol。这种方式与通过Symbol()定义的独立symbol不同，symbol注册表中的symbol是共享的。如果你连续三十次调用Symbol.for("cat")，每次都会返回相同的symbol。注册表非常有用，在多个web页面或同一个web页面的多个模块中经常需要共享一个symbol。
         * 使用标准定义的symbol，例如：Symbol.iterator。标准根据一些特殊用途定义了少许的几个symbol。
-* 解构。
-    * 先计算再赋值。例如：
-        ```
-        let [a, b] = [0, 1];
-        [a, b] = [b, a+b]
-        console.log(a)  //1
-        console.log(b)  //1
-        ```
-    * 解构用于对象、数组和迭代器，如果解构null或undefined会报错，解构系统对象（如：NaN），得到的是undefined
-    * 解构的应用场景：import时可以只加载包里想要的对象；函数的形参不必写全（见下面的例子）；函数可以返回一个数组或对象，外层使用解构来接（比如：var [foo, bar] = returnMultipleValues();）；用for of遍历时可以把想要的参数写上（比如：map对象——for( var [key, value] of mapObj)）；
-        ```
-            // 如果函数的实参是对象，且在函数中使用不到这个实参对象的全部属性，可以定义只用到的属性名
-            function g({value: x}) {
-                console.log(x);
-            }
-            g({name: '张三', value: 5})
-        ```
 * Set
+    * 与数组的区别：Set对象存储的每个值都是唯一的，而普通数组的任意值可以重复。
     * new Set(iterable)：从任何可遍历数据中提取元素，可以直接构造出一个新的Set集合。用途：`集合去重`；把数组转化为集合；也可以传递一个生成器，函数会逐个遍历它，并把生成的值收录为一个集合；也可以用来复制一个已有的集合
     * 调用add方法添加已有元素，不会有任何反映，也不报错
     * 调用delete方法删除不存在的元素，不会有任何反映，也不报错
@@ -531,6 +524,12 @@
     * 不能像数组那样通过索引访问Set集合里的项
     * 遍历 Map
 或 Set 对象的顺序就是元素的插入顺序
+* Map
+    * 与Object对象的区别：
+        + Object对象有原型链，也就是说他有默认的propertype在对象上面，除非使用Object.create(null)创建一个没有原型的对象；
+        + Object对象只能用String或Symbol作为key值，但Map对象key值可以是任何类型(String，Number，Boolean，Object，Function，undefined，NaN，null，Map，Set，Symbol); 
+        + Map对象可以通过size属性获取到Map的长度，要获取Object的长度，可以用Object.keys(obj)+Object.getOwnPropertySymbols(obj)两个方法得到的数组length相加，或者使用Reflect.ownKeys(obj)方法得到数组的length；
+        + Map对象实例中数据的排序是根据用户push的顺序进行排序的，而Object实例中key,value的顺序按照先排数字开头的key值，然后是字符串开头的key值)；
 * WeakMap 和 WeakSet
     * 设计这两种弱集合的原因：
         ```
