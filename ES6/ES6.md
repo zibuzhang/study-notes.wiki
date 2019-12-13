@@ -411,10 +411,34 @@
 
         var [x = 1] = [null];
         x // null
+
+        function f({ a, b = 0 } = { a: "1" }): void {
+            console.log(a, b);
+        }
+        f({ a: "yes" }); // 输出：yes 0
+        f(); // 输出：1 0, 不传递参数，函数f的参数默认值是{a: "1"}，参数默认值未提供b属性，b使用参数默认值0
+        f({}); // error，解构失败，函数f参数要求a属性
         ```
 * Rest & Spread（...运算符）
-    * "..."后面必须跟数组。用于解析数组里的每一个元素（代替arguments）
+    * Spread展开类的话，只得到了一个空对象，如果展开类实例化后的对象，只能展开属性，方法获取不到
+        ```js
+        class C {
+            constructor(){
+                this.p1 = 1;
+            }
+
+            p2() {}
+        }
+        let b;
+        b = { ...C } // b={}
+
+        let c = new C();
+        b = { ...c };
+        b.p1; // 1
+        b.p2(); // error
         ```
+    * "..."后面必须跟数组。用于解析数组里的每一个元素（代替arguments）
+        ```js
             function f(x, ...y) {
                 // y is an Array
                 return x * y.length;

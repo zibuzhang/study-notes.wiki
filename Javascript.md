@@ -44,3 +44,26 @@
         </div>
     </div>
     ```
+### Javascript技巧
+- setTimeout异步处理
+    ```js
+    for (var i = 0; i < 10; i++) {
+        // 输出10个10，并不会输出0-9
+        setTimeout(function() { console.log(i); }, 100 * i);
+    }
+    // 解决方案1
+    for (var i = 0; i < 10; i++) {
+        (function(i) {
+            setTimeout(function() { console.log(i); }, 100 * i);
+        })(i);
+    }
+    // 解决方案2
+    for (var i = 0; i < 10; i++) {
+        setTimeout(f(i), 100 * i);
+    }
+    var f = (i) => { return () => console.log(i) }
+    // 解决方案3（利用let块作用域特性实现）
+    for (let i = 0; i < 10 ; i++) {
+        setTimeout(function() { console.log(i); }, 100 * i);
+    }
+    ```
