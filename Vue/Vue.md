@@ -235,6 +235,7 @@
 * data属性：对于自定义组件，在定义时，data一定是function。因为每创建一次当前组件，就会实例化（function返回一个新对象）一次，这样保证虽然是从同一个组件实例化的，但每个组件里的data又是独立的。如果不是function，就会出现从同一个组件实例化的多个子组件使用同一个data，一个组件的data属性改变了，所有其他实例化组件都改变的问题
 * 计算属性
     * 在生命周期函数中的执行顺序：在created之后，beforeMount之前。如果在watch中监听了计算属性，watch会调用计算属性，执行顺序就变成beforeCreated之后，created之前了。
+    * 底层也是监听属性（只监听data、props、state），但对基类属性重新赋予新的对象不响应，比如：基类有一个属性重新赋予一个新的对象，计算属性获取到的仍然是旧的对象，也不能响应基类属性使用数组方法对原有属性数组进行改变
     * 与方法的区别  
         两种方式的最终结果确实是完全相同的。然而，不同的是`计算属性是基于它们的依赖进行缓存的`。计算属性只有在它的相关依赖发生改变时才会重新求值。这就意味着只要 data（含props和state）中的依赖还没有发生改变，多次访问同一个计算属性会立即返回之前的计算结果，而不必再次执行函数。  
         如果计算属性中没有对当前实例的data（含props和state）有任何依赖，则每当触发重新渲染时，将总会再次执行函数。
@@ -248,7 +249,21 @@
         ```
 * watch：
     * 可以直接提供一个监听方法，对某个属性（data属性、计算属性）进行监听
-    * 监听的属性可以使用字符串。比如：'controller.data'
+    * 监听的属性可以使用字符串，可以用于解决监听的计算属性中某个链式对象为null或undefined，导致报错的情况。比如：
+    ```javascript
+    data() {
+        return {
+            controller: null
+        }
+    },
+    computed: {
+        propName: vm => vm.controller.propName
+    },
+    watch: {
+        propName() {} // error: propName is not property of null
+        'controller.propName'() {} // success
+    }
+    ```
     * 设置deep:true进行深度监听（这对监听一个对象的子属性很有用）
     * 如果只是修改对象的属性值（包含数组对象），Vue不再保留旧的对象（即使用深度监听也一样），也就是说当监听的对象发生改变时，在handler里拿到的newValue和oldValue引用的都是newValue的地址空间。如果替换成新的对象，Vue则会提供新旧两个对象。
 * Vue 不能检测以下变动
