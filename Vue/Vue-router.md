@@ -173,3 +173,19 @@
     * 导航完成之后获取：先完成导航，然后在接下来的组件生命周期钩子中（推荐用created函数，mounted有点儿晚，不建议在mounted中发送Ajax请求）获取数据。界面会先跳转，然后在数据获取期间显示『加载中』之类的指示。
     * 导航完成之前获取：导航完成前，在路由进入的钩子函数中（路由配置里的beforeEnter或组件里的beforeRouteEnter）获取数据，在数据获取成功后调用 next 执行导航。界面会停留在当前的界面，等待获取数据完成后再跳转，如果服务器返回时间过长，不建议这种方式。
 * 当打包构建应用时，如果包很多，导致打包后js文件会变得非常大，影响页面加载。如果想把不同路由对应的组件分割成不同的代码块，然后当路由被访问的时候才加载对应组件，需要使用Vue的异步组件和Webpack的代码分割功能，即：[纯客户端路由懒加载](https://router.vuejs.org/zh-cn/advanced/lazy-loading.html)，[SSR端路由和代码分割](https://ssr.vuejs.org/zh/routing.html)
+* Vue-router v3.1.x版本开始，如果使用this.$router对象的push、replace方法（不包含go方法）进行路由跳转，在组件的beforeRouteLeave钩子函数中，因一些业务需要，禁止跳转，如果执行next(false)，会在控制台抛出一个异常：`Uncaught (in promise) false`。官方给的理由是[push、replace返回promise](https://github.com/vuejs/vue-router/issues/2881#issuecomment-520554378)，false的话会返回catch，没有捕获catch导致抛出异常。解决方案：
+    + ~~不调用next(false)。即满足要求时才调用next()~~。此方法行不通，如果调用了go(-1)/go(1)，不调用next(false)的话，虽然路由没有跳转，但浏览器的历史信息队列却弹出/推入了一条
+    + 使用router-link代替this.$router.push。一定要确保router-link外层的所有节点click事件里没有调用push（例如：elementUI）
+    + 在调用后增加promise的catch方法
+    + 重写路由的方法，统一增加promise的catch方法
+    ```js
+    import Router from 'vue-router'
+
+    ['push', 'replace'].forEach(functionName => {
+        const originalFunction = Router.prototype[functionName];
+        Router.prototype[functionName] = function functionName(location, onResolve, onReject) {
+            if (onResolve || onReject) return originalFunction.call(this, location, onResolve, onReject);
+            return originalFunction.call(this, location).catch(err => err);
+        }
+    });
+    ```
