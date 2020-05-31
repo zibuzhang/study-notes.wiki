@@ -179,13 +179,21 @@
     + 在调用后增加promise的catch方法
     + 重写路由的方法，统一增加promise的catch方法
     ```js
-    import Router from 'vue-router'
+    import VueRouter from 'vue-router'
 
     ['push', 'replace'].forEach(functionName => {
-        const originalFunction = Router.prototype[functionName];
-        Router.prototype[functionName] = function functionName(location, onResolve, onReject) {
-            if (onResolve || onReject) return originalFunction.call(this, location, onResolve, onReject);
-            return originalFunction.call(this, location).catch(err => err);
-        }
+        const originalFunction = VueRouter.prototype[functionName];
+        VueRouter.prototype[functionName] = function functionName(location, onResolve, onReject) {
+            // 如果提供了正确的resolve，将resolve作为第二个参数传入（router-link元素就是这样做的）
+            if (typeof onResolve === 'function') {
+                return originalFunction.call(this, location, onResolve);
+            }
+            // 如果没有提供正确的reject，则赋予一个默认值
+            if (typeof onReject !== 'function') {
+                onReject = err => err;
+            }
+            // 增加catch，解决使用this.$router.push/this.$router.replace方法导航失败，控制台报错的问题
+            return originalFunction.call(this, location).catch(onReject);
+        };
     });
     ```
