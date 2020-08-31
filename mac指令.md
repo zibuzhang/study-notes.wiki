@@ -15,7 +15,8 @@
     > 注意：
     >
     > 1. 重新打开一个 bash 即可生效的文件：/etc/bashrc、~/.bashrc
-    > 1. 需要重启才能生效的文件：/etc/paths、/etc/profile、~/.profile、~/.bash_profile
+    > 1. 需要重启才能生效的文件：/etc/paths、/etc/profile、~/.profile、~/.bash_profile  
+    >  特殊说明：与Linux不同，在Terminal.app中打开的所有shell都是登录shell（即：都会逐步调用所有的profile文件）
     > 1. 如果不想重启，可输入指令：source 文件名
 
 1. PATH 的语法:
